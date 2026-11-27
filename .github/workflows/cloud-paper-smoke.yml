@@ -1,0 +1,30 @@
+name: Cloud paper smoke test
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  paper-simulation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install portable market feed dependencies
+        run: |
+          python -m pip install --only-binary=:all: -r requirements-cloud.txt
+          python -m pip check
+      - name: Run cloud paper tests on a clean checkout
+        run: |
+          test ! -d outputs
+          python -B -m unittest discover -s tests -p 'test_cloud*.py' -v
+          python -B tools/demo_cloud_paper.py --out outputs/ci-demo

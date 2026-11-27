@@ -1,0 +1,9 @@
+{
+  "schema":1, "mode":"fixture", "symbol":"MSFT", "currency":"USD",
+  "start":"2024-05-20", "end":"2024-05-24", "reviewed_at":"2024-05-20T12:00:00Z", "reviewer":"Synthetic integration fixture",
+  "sources":[{"url":"https://example.invalid/synthetic/msft", "file":"synthetic-inventory.json", "sha256":"9dd522c3a20784158cd1956b6287ddb01e90581cf78dd6c1eff45db51613cdf2"}],
+  "events":[
+    {"kind":"split","ex_date":"2024-05-21","announced_on":"2024-05-17","numerator":2,"denominator":1,"source":"synthetic-inventory.json"},
+    {"kind":"dividend","ex_date":"2024-05-21","announced_on":"2024-05-17","pay_date":"2024-05-22","gross_per_old_share":"1","source":"synthetic-inventory.json"}
+  ]
+}

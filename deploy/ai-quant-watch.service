@@ -1,0 +1,21 @@
+[Unit]
+Description=AI Quant Lab minute paper-account watcher
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/ai-quant-lab
+Environment=PYTHONUNBUFFERED=1
+# Add the actual directory containing your authenticated codex CLI if different.
+Environment=PATH=%h/.local/bin:%h/.npm-global/bin:/usr/local/bin:/usr/bin:/bin
+UMask=0077
+ExecStartPre=%h/ai-quant-lab/.venv/bin/python tools/cloud_checkpoint.py start --db state/paper.sqlite
+ExecStart=%h/ai-quant-lab/.venv/bin/python -m quant_lab.cloud_watch --db state/paper.sqlite run
+Restart=on-failure
+RestartSec=30
+KillSignal=SIGINT
+TimeoutStopSec=60
+
+[Install]
+WantedBy=default.target

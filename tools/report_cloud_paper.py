@@ -124,13 +124,20 @@ def export(db, out):
                          f'{account["cash"]:,.2f}', f'{ar:,.2f}', f'{unsettled:,.2f}', f'{account["fees"]:,.2f}'))
     positions = [(s, p['session'], p['bar_end'], p['shares'], f'{p["mark"]:.4f}', f'{p["shares"]*p["mark"]:,.2f}')
                  for s,p in state['positions'].items()]
-    decisions, fills, actions = [], [], []
+    decisions, fills, actions, polls = [], [], [], []
     packets = {symbol: [] for symbol in MARKETS}
     daily = {}
     intents = {}
     for e in events:
         obj = e['payload']
-        if e['kind']=='decision':
+        if e['kind'] == 'minute_poll':
+            polls.append((obj['scheduled_minute'], obj['symbol'], obj['status'],
+                          obj['action'], obj['shares'], obj.get('bar_end') or '—',
+                          obj['reason'], obj.get('error', '—')))
+        elif e['kind'] == 'startup_probe':
+            polls.append((obj['at'], obj['symbol'], obj['status'], obj['action'],
+                          0, '—', '首次行情连通性检查', obj.get('error', '—')))
+        elif e['kind']=='decision':
             d = obj['decision']
             intents[obj['packet_id']] = d
             decisions.append((obj['decided_at'], obj['packet_id'], d['action'], d['shares'], d['reason'], d['risk']))
@@ -165,6 +172,7 @@ def export(db, out):
         previous[market] = net
     sections = [
         ('虚拟账户', ['市场','币种','净值','累计盈亏','可用现金','应收股息','待交收卖款','累计费用'], accounts),
+        ('分钟检查（最近 200 条，含不操作和失败）', ['检查分钟（UTC）','证券','状态','动作','计划股数','K 线截止时间','原因','错误'], reversed(polls[-200:])),
         ('各观测日末次估值', ['交易日','市场','末次观测时间','虚拟净值（本币）','较上次观测日变动'], reversed(day_rows)),
         ('持仓与最近估值', ['证券','交易日','行情截止时间','股数','估值价格','持仓市值'], positions),
         ('待成交模拟单', ['证券','动作','股数','决策交易日','失效时间'], pending),

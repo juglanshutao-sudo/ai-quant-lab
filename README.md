@@ -1,12 +1,16 @@
 # 云端 Codex 模拟炒股助手
 
-克隆这个私有仓库，在云端 Codex 环境中使用 Python 3.12，先安装 `requirements-cloud.txt` 中的依赖。然后让 Codex 在项目根目录启动账户：
+克隆这个仓库，在云端 Codex 环境中使用 Python 3.12，先安装 `requirements-cloud.txt` 中的依赖。然后让 Codex 在项目根目录启动账户：
 
 ```sh
 python tools/cloud_checkpoint.py start --db state/paper.sqlite
 ```
 
-第一次启动会建立两个虚拟账户，各有 100,000 CNY 和 100,000 USD。再次启动会优先核对本地账本，或从本私有仓库的 `paper-state` 分支恢复。开始操作前需要能读取 `origin`；跨任务保存还需要认证的 `gh` 和 Git 写权限。
+第一次启动会建立两个虚拟账户，各有 100,000 CNY 和 100,000 USD。再次启动会优先核对本地账本，或从 `paper-state` 分支恢复。开始操作前需要能读取 `origin`；远端保存要求 `origin` 是私有仓库，并具有认证的 `gh` 和 Git 写权限。公开仓库不能用于保存账户检查点。
+
+## 开盘期间每分钟运行
+
+新增常驻程序在交易时段每分钟请求行情，并记录买入、卖出、持有或等待及原因。新的已完成五分钟 K 线由已登录的 Codex CLI 分析；同一根 K 线不会重复下单。记录保存在本地 SQLite，可导出 CSV。启动、Windows 脚本、Linux 服务和持久保存方式见[分钟级运行说明](CLOUD_WATCH.md)。需要持续开机的电脑或云服务器；ChatGPT 的定时任务不支持每分钟运行。
 
 **把这段话交给云端 Codex 即可开始：**
 
